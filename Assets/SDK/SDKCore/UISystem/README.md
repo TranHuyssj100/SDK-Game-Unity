@@ -21,8 +21,9 @@ UIRoot              Canvas (ScreenSpaceOverlay) + CanvasScaler + UIManager
 └── Blocker         Canvas (sortOrder 30) + GraphicRaycaster   ← loading fullscreen
     └── InputBlocker  Image trong suốt chặn click khi đang transition
 ```
-- `UIRoot` **không** có `GraphicRaycaster`. Mỗi layer canvas có raycaster riêng.
+- `UIRoot` không có `GraphicRaycaster`. Mỗi layer canvas có raycaster riêng.
 - Canvas con dùng `overrideSorting = true` để đảm bảo thứ tự.
+- `SafeArea` không tự gắn. Prefab nào cần tránh tai thỏ thì thêm component vào RectTransform full-stretch, rồi để nội dung làm con của nó. Bật **Simulate In Editor** để xem inset trong Editor.
 
 ## Setup nhanh
 1. `LSDK > UI System > Create UI Root` → tạo UIRoot với 4 layer canvas và input blocker.
