@@ -156,6 +156,9 @@ namespace LSDK.GameData.EditorTools
                     GUIUtility.ExitGUI();
                 }
 
+                if (GUILayout.Button("Delete All", EditorStyles.toolbarButton, GUILayout.Width(80f)))
+                    DeleteAllPlayerPrefs();
+
                 GUILayout.FlexibleSpace();
                 GUILayout.Label(Application.isPlaying ? "Play mode (live)" : "Edit mode (PlayerPrefs)", EditorStyles.miniLabel);
             }
@@ -302,6 +305,23 @@ namespace LSDK.GameData.EditorTools
             {
                 EditorUtility.DisplayDialog("Paste JSON", "JSON không hợp lệ:\n" + e.Message, "OK");
             }
+            GUIUtility.ExitGUI();
+        }
+
+        private void DeleteAllPlayerPrefs()
+        {
+            if (!EditorUtility.DisplayDialog("Delete All",
+                    "Xóa toàn bộ PlayerPrefs? Không hoàn tác được.", "Xóa", "Hủy"))
+                return;
+
+            PlayerPrefs.DeleteAll();
+            PlayerPrefs.Save();
+
+            // Play mode: module đang chạy vẫn giữ data cũ và sẽ ghi lại lúc thoát.
+            if (Application.isPlaying && GameDataManager.HasInstance)
+                GameDataManager.Instance.ResetAll();
+
+            Reload();
             GUIUtility.ExitGUI();
         }
 

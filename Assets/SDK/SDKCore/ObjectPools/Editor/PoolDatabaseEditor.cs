@@ -27,6 +27,14 @@ namespace LSDK.Core.ObjectPools.EditorTools
         {
             serializedObject.Update();
             _entriesChanged = false;
+            var db = (PoolDatabaseSO)target;
+
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.FlexibleSpace();
+                if (GUILayout.Button("Refresh Id", EditorStyles.miniButton, GUILayout.Width(76)))
+                    EditorApplication.delayCall += () => RefreshIds(db);
+            }
 
             DrawDropArea();
             DrawEntries();
@@ -41,7 +49,6 @@ namespace LSDK.Core.ObjectPools.EditorTools
 
             serializedObject.ApplyModifiedProperties();
 
-            var db = (PoolDatabaseSO)target;
             if (_entriesChanged && db.autoGenerate)
                 EditorApplication.delayCall += () => { if (db != null) PoolEnumGenerator.Generate(db); };
 
@@ -96,6 +103,45 @@ namespace LSDK.Core.ObjectPools.EditorTools
             var db = (PoolDatabaseSO)target;
             if (db.autoGenerate)
                 EditorApplication.delayCall += () => { if (db != null) PoolEnumGenerator.Generate(db); };
+        }
+
+        static void RefreshIds(PoolDatabaseSO db)
+        {
+            if (db == null) return;
+            if (!EditorUtility.DisplayDialog(
+                    "Refresh Pool Ids",
+                    "Đánh lại id từ 1 theo thứ tự trong danh sách. Enum sẽ đổi số. Các chỗ đang lưu id cũ cần chọn lại pool.",
+                    "Refresh",
+                    "Cancel"))
+                return;
+
+            var so = new SerializedObject(db);
+            var entries = so.FindProperty("entries");
+            var nextId = so.FindProperty("nextId");
+            int next = 1;
+            bool changed = false;
+            for (int i = 0; i < entries.arraySize; i++)
+            {
+                var id = entries.GetArrayElementAtIndex(i).FindPropertyRelative("id");
+                if (id.intValue == next)
+                {
+                    next++;
+                    continue;
+                }
+
+                id.intValue = next++;
+                changed = true;
+            }
+
+            if (nextId.intValue != next)
+            {
+                nextId.intValue = next;
+                changed = true;
+            }
+
+            if (!changed) return;
+            so.ApplyModifiedProperties();
+            if (db.autoGenerate) PoolEnumGenerator.Generate(db);
         }
 
         void DrawDropArea()
